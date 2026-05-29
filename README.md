@@ -1,48 +1,46 @@
-# Walrus — site
+# Er leiekontrakten din urimelig? — Rettsregel Sjekk
 
-Three pages plus a 404. HTML, CSS, and a small JavaScript animation on the home page.
+Next.js-app som vurderer en leiekontrakt mot husleieloven ved hjelp av Claude (Anthropic).
 
-## Files
+## Kjør lokalt
 
-- `index.html` — home (animated silhouette + wordmark + nav)
-- `about.html` — company description + contact
-- `walruses.html` — wild walrus photo placeholders
-- `404.html` — graceful page for mistyped URLs
-- `style.css` — all styling
-- `walrus-logo.png` — silhouette only, transparent background, 3x resolution for retina
+```bash
+npm install
+npm run dev
+```
 
-## Logo structure
+Åpne `http://localhost:3000`.
 
-The PNG is just the walrus silhouette — no wordmark, no background. The "walrus" text on the home page is real HTML in EB Garamond. So:
+## Vercel — environment variables
 
-- Only the animal moves; the wordmark stays still
-- No color mismatch possible (transparent background)
-- Crisp on retina displays (logo is 3x display size)
+Påkrevd:
 
-## Animation
+```txt
+ANTHROPIC_API_KEY=sk-ant-...
+```
 
-Two layers of motion:
+Valgfritt:
 
-1. **Breathing** — gentle continuous heave, slightly visible (heavy animal). 5-second cycle.
-2. **Hop** — every 25 seconds the walrus does its move: heavy crouch with a left lean, launches into a small jump, swings to a right lean mid-air, lands with a squish, then a dampened wobble until it settles. ~2.4 seconds total. Captures "fat animal trying to be graceful" comedy.
+```txt
+ANTHROPIC_MODEL=claude-opus-4-6
+```
 
-Hover pauses everything and perks the walrus up. `prefers-reduced-motion` disables all motion.
+Hvis `ANTHROPIC_MODEL` ikke settes, brukes `claude-opus-4-6`.
+Hvis `ANTHROPIC_API_KEY` mangler, faller appen tilbake til en regelbasert reserveanalyse (appen dør ikke).
 
-## Editing
+## Hva den gjør
 
-- **Email**: search `teigstad@icloud.com` in `about.html`
-- **About paragraph**: edit `<p>` tags in `.content` div in `about.html`
-- **Org.nr**: search `925&nbsp;629&nbsp;634` across HTML files
-- **Partners link**: search `docs.google.com` in `index.html`
-- **Add a photo**: in `walruses.html`, replace `<div class="placeholder">photo 1</div>` with `<img src="myphoto.jpg" alt="">`
-- **Walrus size**: in `style.css`, find `#walrus-mark` and adjust `max-width` (currently 280px) or `width: 22vw`
+- `/` — skjema der bruker limer inn leiekontrakt + nøkkeltall
+- `/api/analyser` — sender til Claude med en husleieloven-grunnet systemprompt, returnerer strukturert JSON
+- Funn lenkes til paragrafsider på rettsregel.no (kun når modellen er trygg på paragrafen)
+- Regelbasert fallback hvis API mangler/feiler
 
-## Colors
+## Viktig om paragrafhenvisninger
 
-- Cream: `#F5EFE0`
-- Brown: `#3E2C1C`
-- Soft brown: `#6b5742`
+Systemprompten instruerer modellen til ALDRI å dikte opp paragrafnumre. Den oppgir kun
+lawReference/slug når den er trygg; ellers beskrives regelen i klartekst uten lenke.
 
-## Future improvements
+## Hosting
 
-If you want a higher-quality logo, the right move is to convert the silhouette to SVG (vector) instead of PNG — then it'll be infinitely crisp at any size. Tools like Vector Magic or Adobe Illustrator's Image Trace can do this from your existing PNG.
+Deploy på Vercel. Pek f.eks. `leiekontrakt.rettsregel.no` hit via CNAME hos domeneleverandøren,
+på samme måte som bruktbil-appen.
